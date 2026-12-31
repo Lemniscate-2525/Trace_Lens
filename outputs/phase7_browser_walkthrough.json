@@ -1,0 +1,79 @@
+{
+  "invalid_key": {
+    "exceptions": [],
+    "alerts_count": 1,
+    "alerts_preview": [
+      "Authentication failed (401). Check that your read API key is valid and active."
+    ],
+    "plotly_charts": 0,
+    "dataframes": 0,
+    "body_chars": 310,
+    "has_prompt_leak": false
+  },
+  "Overview": {
+    "exceptions": [],
+    "alerts_count": 1,
+    "alerts_preview": [
+      "No alerts recorded \u2014 No drift or safety alerts for this app."
+    ],
+    "plotly_charts": 1,
+    "dataframes": 0,
+    "body_chars": 848,
+    "has_prompt_leak": false
+  },
+  "Trace Explorer": {
+    "exceptions": [],
+    "alerts_count": 1,
+    "alerts_preview": [
+      "Enter or select a trace_id."
+    ],
+    "plotly_charts": 0,
+    "dataframes": 0,
+    "body_chars": 419,
+    "has_prompt_leak": false
+  },
+  "Cost Analytics": {
+    "exceptions": [],
+    "alerts_count": 0,
+    "alerts_preview": [],
+    "plotly_charts": 3,
+    "dataframes": 1,
+    "body_chars": 1192,
+    "has_prompt_leak": false
+  },
+  "Evaluation Dashboard": {
+    "exceptions": [],
+    "alerts_count": 1,
+    "alerts_preview": [
+      "Evaluation Methodology Notice: Default offline_rubric scores (faithfulness, answer_relevancy, toxicity) are deterministic heuristic baselines, not authoritative semantic LLM judgments. Optional deepev"
+    ],
+    "plotly_charts": 2,
+    "dataframes": 1,
+    "body_chars": 1119,
+    "has_prompt_leak": false
+  },
+  "Drift Monitoring": {
+    "exceptions": [],
+    "alerts_count": 3,
+    "alerts_preview": [
+      "Interpreting PSI: < 0.10 stable (ok), 0.10 \u2013 0.25 moderate shift (warning), >= 0.25 significant shift (critical). PSI measures distributional divergence only \u2014 it does not prove causation or model deg",
+      "No distribution bins available \u2014 Metric cost_per_request status is insufficient_data (insufficient_samples).",
+      "No baselines stored yet \u2014 Baselines are created once minimum sample size is met."
+    ],
+    "plotly_charts": 0,
+    "dataframes": 1,
+    "body_chars": 1864,
+    "has_prompt_leak": false
+  },
+  "Alert History": {
+    "exceptions": [],
+    "alerts_count": 1,
+    "alerts_preview": [
+      "No alerts recorded \u2014 No drift or safety alerts have fired for the authenticated application."
+    ],
+    "plotly_charts": 0,
+    "dataframes": 0,
+    "body_chars": 404,
+    "has_prompt_leak": false
+  }
+}

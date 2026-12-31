@@ -1,0 +1,37 @@
+=== PYTEST EXIT: 0 ===
+=== HEALTH READY ===
+{"status":"ready","postgres":true,"clickhouse":true}
+=== PROM TARGETS ===
+{'alertmanager': 'up', 'mock-slack': 'up', 'otel-collector': 'up', 'prometheus': 'up', 'tracelens-api': 'up', 'tracelens-drift': 'down', 'tracelens-evaluator': 'down'}
+=== TRACELENS METRICS ===
+tracelens_spans_received_total{app_id="test-p2-alpha-0f81b6c4"} 13.0
+tracelens_spans_received_total{app_id="test-p2-beta-0f81b6c4"} 1.0
+tracelens_spans_persisted_total{app_id="test-p2-alpha-0f81b6c4",status_code="ERROR"} 3.0
+tracelens_spans_persisted_total{app_id="test-p2-beta-0f81b6c4",status_code="ERROR"} 1.0
+tracelens_spans_persisted_total{app_id="test-p2-alpha-0f81b6c4",status_code="OK"} 10.0
+tracelens_ingestion_errors_total{reason="invalid_otlp",stage="decode"} 1.0
+tracelens_ingestion_errors_total{reason="unsupported_media_type",stage="decode"} 1.0
+tracelens_ingestion_errors_total{reason="missing_credentials",stage="auth"} 1.0
+tracelens_ingestion_errors_total{reason="insufficient_scope",stage="auth"} 1.0
+tracelens_ingestion_latency_seconds_bucket{le="0.005"} 0.0
+tracelens_ingestion_latency_seconds_bucket{le="0.01"} 0.0
+tracelens_ingestion_latency_seconds_bucket{le="0.025"} 11.0
+tracelens_ingestion_latency_seconds_bucket{le="0.05"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="0.1"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="0.25"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="0.5"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="1.0"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="2.5"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="5.0"} 13.0
+tracelens_ingestion_latency_seconds_bucket{le="+Inf"} 13.0
+tracelens_ingestion_latency_seconds_count 13.0
+tracelens_ingestion_latency_seconds_sum 0.2887245189999703
+tracelens_pii_detected_total{app_id="test-p2-alpha-0f81b6c4",entity_type="API_KEY"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-0f81b6c4",entity_type="CREDIT_CARD"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-0f81b6c4",entity_type="EMAIL"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-0f81b6c4",entity_type="SSN"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-beta-0f81b6c4",entity_type="EMAIL"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-alpha-0f81b6c4",trigger_reason="pii_force"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-beta-0f81b6c4",trigger_reason="pii_force"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-alpha-0f81b6c4",trigger_reason="error_force"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-alpha-0f81b6c4",trigger_reason="eval_sample"} 3.0

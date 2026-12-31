@@ -1,0 +1,26 @@
+=== PYTEST EXIT: 0 ===
+=== DASHBOARD HEALTH: ok | HTTP: 200 ===
+=== DOCKER PS ===
+NAMES                      STATUS                   PORTS
+tracelens-dashboard        Up 2 minutes (healthy)   127.0.0.1:8501->8501/tcp
+tracelens-drift            Up 24 hours (healthy)    127.0.0.1:9102->9102/tcp
+tracelens-api              Up 24 hours (healthy)    127.0.0.1:8000->8000/tcp
+tracelens-evaluator        Up 24 hours (healthy)    127.0.0.1:9101->9101/tcp
+tracelens-clickhouse       Up 24 hours (healthy)    127.0.0.1:8123->8123/tcp, 127.0.0.1:9000->9000/tcp
+tracelens-postgres         Up 24 hours (healthy)    127.0.0.1:5433->5432/tcp
+tracelens-prometheus       Up 24 hours (healthy)    127.0.0.1:9090->9090/tcp
+tracelens-mock-slack       Up 24 hours (healthy)    127.0.0.1:9094->9094/tcp
+tracelens-otel-collector   Up 24 hours              127.0.0.1:4317-4318->4317-4318/tcp, 127.0.0.1:8888->8888/tcp, 127.0.0.1:13133->13133/tcp
+tracelens-alertmanager     Up 24 hours (healthy)    127.0.0.1:9093->9093/tcp
+=== DOCKER STATS ===
+NAME                       MEM USAGE / LIMIT    MEM %
+tracelens-dashboard        59.2MiB / 512MiB     11.56%
+tracelens-drift            48.87MiB / 896MiB    5.45%
+tracelens-api              63.48MiB / 384MiB    16.53%
+tracelens-evaluator        64.03MiB / 512MiB    12.51%
+tracelens-clickhouse       219.5MiB / 1.25GiB   17.15%
+tracelens-postgres         68.89MiB / 384MiB    17.94%
+tracelens-prometheus       56.37MiB / 320MiB    17.62%
+tracelens-mock-slack       21.71MiB / 128MiB    16.96%
+tracelens-otel-collector   35.07MiB / 256MiB    13.70%
+tracelens-alertmanager     27.11MiB / 128MiB    21.18%

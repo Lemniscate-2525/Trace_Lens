@@ -1,0 +1,20 @@
+=== PS ===
+NAME                       IMAGE                                          COMMAND                  SERVICE          CREATED              STATUS                        PORTS
+tracelens-alertmanager     prom/alertmanager:v0.27.0                      "/bin/alertmanager -…"   alertmanager     About a minute ago   Up About a minute (healthy)   127.0.0.1:9093->9093/tcp
+tracelens-clickhouse       clickhouse/clickhouse-server:24.8-alpine       "/entrypoint.sh"         clickhouse       28 seconds ago       Up 27 seconds (healthy)       127.0.0.1:8123->8123/tcp, 127.0.0.1:9000->9000/tcp
+tracelens-mock-slack       tracelens-mock-slack                           "python /app/server.…"   mock-slack       About a minute ago   Up About a minute (healthy)   127.0.0.1:9094->9094/tcp
+tracelens-otel-collector   otel/opentelemetry-collector-contrib:0.114.0   "/otelcol-contrib --…"   otel-collector   About a minute ago   Up About a minute             127.0.0.1:4317-4318->4317-4318/tcp, 127.0.0.1:8888->8888/tcp, 127.0.0.1:13133->13133/tcp
+tracelens-postgres         postgres:16-alpine                             "docker-entrypoint.s…"   postgres         About a minute ago   Up About a minute (healthy)   127.0.0.1:5433->5432/tcp
+tracelens-prometheus       prom/prometheus:v2.55.1                        "/bin/prometheus --c…"   prometheus       About a minute ago   Up About a minute (healthy)   127.0.0.1:9090->9090/tcp
+
+=== STATS ===
+NAME                       MEM USAGE / LIMIT    MEM %     CPU %
+tracelens-clickhouse       67.67MiB / 1.25GiB   5.29%     5.62%
+tracelens-postgres         34.48MiB / 384MiB    8.98%     0.03%
+tracelens-prometheus       30.13MiB / 320MiB    9.42%     0.00%
+tracelens-mock-slack       16.8MiB / 128MiB     13.13%    24.60%
+tracelens-otel-collector   34.79MiB / 256MiB    13.59%    0.08%
+tracelens-alertmanager     17.95MiB / 128MiB    14.02%    0.18%
+
+=== OTEL_READY ===
+True

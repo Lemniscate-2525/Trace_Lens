@@ -1,0 +1,89 @@
+{
+  "timestamp": "2026-12-29T12:14:18.499882+00:00",
+  "clickhouse": {
+    "ping_status": 200,
+    "ping": "Ok.",
+    "tables": [
+      "cost_hourly_agg",
+      "cost_hourly_mv",
+      "eval_spans",
+      "prompt_embeddings",
+      "spans"
+    ]
+  },
+  "postgres": {
+    "tables": [
+      "alert_events",
+      "api_keys",
+      "applications",
+      "drift_snapshots",
+      "eval_jobs",
+      "model_pricing",
+      "users"
+    ],
+    "applications": 2,
+    "model_pricing": 7,
+    "raw_capture_enabled": 0
+  },
+  "otel_collector": {
+    "health_status": 200,
+    "health": {
+      "status": "Server available",
+      "upSince": "2026-12-29T12:12:27.959770998Z",
+      "uptime": "1m53.860373853s"
+    },
+    "metrics_bytes": 3050
+  },
+  "prometheus": {
+    "health_status": 200,
+    "health": "Prometheus Server is Healthy.",
+    "targets": {
+      "alertmanager": "up",
+      "mock-slack": "up",
+      "otel-collector": "up",
+      "prometheus": "up",
+      "tracelens-api": "down",
+      "tracelens-drift": "down",
+      "tracelens-evaluator": "down"
+    },
+    "rules": [
+      "TraceLensPIIRegressionDetected",
+      "TraceLensHighDriftPSI",
+      "TraceLensHighErrorRate",
+      "TraceLensEvaluatorQueueBacklog",
+      "TraceLensCollectorRefusedSpans"
+    ]
+  },
+  "alertmanager_mock_slack": {
+    "alertmanager_health": "OK",
+    "mock_slack_health": {
+      "status": "ok",
+      "messages_stored": 0
+    },
+    "post_alert_status": 200,
+    "received_count": 1,
+    "sample_message": {
+      "received_at": "2026-12-29T12:14:31.922259+00:00",
+      "channel": "#tracelens-alerts",
+      "username": "Alertmanager",
+      "text": "",
+      "attachments": [
+        {
+          "title": "[FIRING] TraceLensPhase1SmokeTest",
+          "title_link": "http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+          "text": " *Severity:* info | *App:* demo-support-bot *Summary:* Phase 1 Alertmanager to mock Slack smoke test *Details:* Synthetic verification only - no PII. ",
+          "fallback": "[FIRING:1] TraceLensPhase1SmokeTest demo-support-bot info  | http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+          "callback_id": "",
+          "footer": "",
+          "color": "danger",
+          "mrkdwn_in": [
+            "fallback",
+            "pretext",
+            "text"
+          ]
+        }
+      ]
+    }
+  },
+  "otel_collector_config_ok": true
+}

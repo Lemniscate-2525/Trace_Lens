@@ -1,0 +1,297 @@
+# TraceLens Docker Compose — Phase 1 Foundation & Infrastructure
+#
+# Use profiles to start infrastructure incrementally and stay within laptop RAM:
+#   infra         : ClickHouse + PostgreSQL (~1.6 GB max)
+#   collector     : OpenTelemetry Collector (~256 MB max)
+#   observability : Prometheus + Alertmanager (~448 MB max)
+#   mock-slack    : Local mock Slack webhook receiver (~128 MB max)
+#
+# Example (all Phase 1 services):
+#   docker compose --env-file ../.env -f infrastructure/docker-compose.yml \
+#     --profile infra --profile collector --profile observability --profile mock-slack up -d
+#
+# Phase 2–6 Python services (api, evaluator, drift, dashboard) will be added in their own
+# profiles (`core`, `eval`, `drift`, `dashboard`) in subsequent phases.
+
+name: tracelens
+
+networks:
+  tracelens-net:
+    driver: bridge
+
+volumes:
+  clickhouse_data:
+  postgres_data:
+  prometheus_data:
+  alertmanager_data:
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8-alpine
+    container_name: tracelens-clickhouse
+    profiles: ["infra"]
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-tracelens}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracelens}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:${CLICKHOUSE_PORT:-8123}:8123"
+      - "127.0.0.1:${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse/low_memory.xml:/etc/clickhouse-server/config.d/low_memory.xml:ro
+      - ../database/clickhouse/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    mem_limit: 1280m
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping | grep -q Ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - tracelens-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: tracelens-postgres
+    profiles: ["infra"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tracelens}
+      POSTGRES_USER: ${POSTGRES_USER:-tracelens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/postgres/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - ../database/postgres/002_seed_reference.sql:/docker-entrypoint-initdb.d/002_seed_reference.sql:ro
+    mem_limit: 384m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tracelens} -d ${POSTGRES_DB:-tracelens}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - tracelens-net
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: tracelens-otel-collector
+    profiles: ["collector"]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    environment:
+      TRACELENS_COLLECTOR_TOKEN: ${TRACELENS_COLLECTOR_TOKEN:?Set TRACELENS_COLLECTOR_TOKEN in .env}
+    ports:
+      - "127.0.0.1:${OTEL_COLLECTOR_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${OTEL_COLLECTOR_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTEL_COLLECTOR_HEALTH_PORT:-13133}:13133"
+      - "127.0.0.1:${OTEL_COLLECTOR_METRICS_PORT:-8888}:8888"
+    volumes:
+      - ./otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    mem_limit: 256m
+    cpus: 1.0
+    # NOTE: otel-collector-contrib is distroless (no shell/wget inside container);
+    # host verification script probes http://127.0.0.1:13133/ directly.
+    networks:
+      - tracelens-net
+
+  mock-slack:
+    build:
+      context: ./mock-slack
+      dockerfile: Dockerfile
+    container_name: tracelens-mock-slack
+    profiles: ["mock-slack"]
+    restart: unless-stopped
+    environment:
+      MOCK_SLACK_PORT: ${MOCK_SLACK_PORT:-9094}
+    ports:
+      - "127.0.0.1:${MOCK_SLACK_PORT:-9094}:9094"
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - tracelens-net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: tracelens-prometheus
+    profiles: ["observability"]
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - prometheus_data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    mem_limit: 320m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/healthy | grep -q Healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - tracelens-net
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: tracelens-alertmanager
+    profiles: ["observability"]
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - alertmanager_data:/alertmanager
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9093/-/healthy | grep -q OK"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - tracelens-net
+
+  # Phase 2 Core Ingestion & Query API
+  api:
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+    container_name: tracelens-api
+    profiles: ["core"]
+    restart: unless-stopped
+    environment:
+      TRACELENS_ENV: ${TRACELENS_ENV:-development}
+      TRACELENS_LOG_LEVEL: ${TRACELENS_LOG_LEVEL:-INFO}
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-tracelens}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracelens}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-tracelens}
+      POSTGRES_USER: ${POSTGRES_USER:-tracelens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TRACELENS_COLLECTOR_TOKEN: ${TRACELENS_COLLECTOR_TOKEN:?Set TRACELENS_COLLECTOR_TOKEN in .env}
+      TRACELENS_CAPTURE_RAW_CONTENT: ${TRACELENS_CAPTURE_RAW_CONTENT:-false}
+      TRACELENS_MAX_PAYLOAD_BYTES: ${TRACELENS_MAX_PAYLOAD_BYTES:-4194304}
+      TRACELENS_DEFAULT_EVAL_SAMPLE_RATE: ${TRACELENS_DEFAULT_EVAL_SAMPLE_RATE:-0.2}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    mem_limit: 384m
+    cpus: 1.0
+    networks:
+      - tracelens-net
+
+  # Phase 4 Asynchronous Evaluation Worker (offline deterministic default)
+  evaluator:
+    build:
+      context: ..
+      dockerfile: services/evaluator/Dockerfile
+    container_name: tracelens-evaluator
+    profiles: ["eval"]
+    restart: unless-stopped
+    environment:
+      TRACELENS_ENV: ${TRACELENS_ENV:-development}
+      TRACELENS_LOG_LEVEL: ${TRACELENS_LOG_LEVEL:-INFO}
+      TRACELENS_EVAL_MODE: ${TRACELENS_EVAL_MODE:-offline}
+      TRACELENS_ENABLE_LLM_JUDGE: ${TRACELENS_ENABLE_LLM_JUDGE:-false}
+      TRACELENS_EVAL_CONCURRENCY: "2"
+      TRACELENS_EVAL_POLL_INTERVAL_SECONDS: "1.5"
+      EVALUATOR_METRICS_HOST: "0.0.0.0"
+      EVALUATOR_METRICS_PORT: "9101"
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-tracelens}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracelens}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-tracelens}
+      POSTGRES_USER: ${POSTGRES_USER:-tracelens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${EVALUATOR_METRICS_PORT:-9101}:9101"
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - tracelens-net
+
+  # Phase 5 Drift Detection Worker
+  drift:
+    build:
+      context: ..
+      dockerfile: services/drift/Dockerfile
+      args:
+        INSTALL_SENTENCE_TRANSFORMERS: ${INSTALL_SENTENCE_TRANSFORMERS:-false}
+    container_name: tracelens-drift
+    profiles: ["drift"]
+    restart: unless-stopped
+    environment:
+      TRACELENS_ENV: ${TRACELENS_ENV:-development}
+      TRACELENS_LOG_LEVEL: ${TRACELENS_LOG_LEVEL:-INFO}
+      DRIFT_METRICS_HOST: "0.0.0.0"
+      DRIFT_METRICS_PORT: "9102"
+      TRACELENS_DRIFT_POLL_INTERVAL_SECONDS: "20"
+      TRACELENS_DRIFT_MIN_SAMPLES: "30"
+      TRACELENS_DRIFT_PSI_WARNING: ${TRACELENS_DRIFT_PSI_WARNING:-0.10}
+      TRACELENS_DRIFT_PSI_CRITICAL: ${TRACELENS_DRIFT_PSI_CRITICAL:-0.25}
+      TRACELENS_EMBEDDING_MODEL: ${TRACELENS_EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-tracelens}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracelens}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-tracelens}
+      POSTGRES_USER: ${POSTGRES_USER:-tracelens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DRIFT_METRICS_PORT:-9102}:9102"
+    mem_limit: 896m
+    cpus: 1.0
+    networks:
+      - tracelens-net
+
+  # Phase 6 Streamlit Dashboard (pure Python, API-only — zero direct DB access)
+  dashboard:
+    build:
+      context: ..
+      dockerfile: apps/dashboard/Dockerfile
+    container_name: tracelens-dashboard
+    profiles: ["dashboard"]
+    restart: unless-stopped
+    environment:
+      TRACELENS_API_URL: http://api:8000
+      TRACELENS_DASHBOARD_API_KEY: ${TRACELENS_DASHBOARD_API_KEY:-}
+      TRACELENS_DASHBOARD_TIMEOUT_SECONDS: "10"
+      TRACELENS_DASHBOARD_CACHE_TTL_SECONDS: "30"
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8501}:8501"
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - tracelens-net

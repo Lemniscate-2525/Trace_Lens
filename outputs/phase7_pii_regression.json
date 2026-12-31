@@ -1,0 +1,42 @@
+{
+  "started_at": "2026-12-31T10:41:10.090241+00:00",
+  "app_key": "pii-accept-26bd2636",
+  "spans_persisted": 5,
+  "eval_spans_created": 20,
+  "time_to_firing_seconds": 73.8,
+  "firing_sla_seconds": 300.0,
+  "firing_sla_passed": true,
+  "deduplicated_firing_count": 1,
+  "resolved_notification_received": true,
+  "total_test_duration_seconds": 165.31,
+  "prometheus_pii_rule_final_state": "inactive",
+  "zero_raw_pii_leaked": true,
+  "sample_firing_attachment": {
+    "title": "[FIRING] TraceLensPIIRegressionDetected",
+    "title_link": "http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+    "text": " *Severity:* critical | *App:* pii-accept-26bd2636 | *Category:* security *Summary:* PII leakage regression detected for app pii-accept-26bd2636 *Details:* At least 3 spans flagged with PII indicators in the last 2m for app=pii-accept-26bd2636. Inspect redacted findings in TraceLens (raw content is never included in alerts). ",
+    "fallback": "[FIRING:1] TraceLensPIIRegressionDetected pii-accept-26bd2636 security critical  | http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+    "callback_id": "",
+    "footer": "",
+    "color": "danger",
+    "mrkdwn_in": [
+      "fallback",
+      "pretext",
+      "text"
+    ]
+  },
+  "sample_resolved_attachment": {
+    "title": "[RESOLVED] TraceLensPIIRegressionDetected",
+    "title_link": "http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+    "text": " *Severity:* critical | *App:* pii-accept-26bd2636 | *Category:* security *Summary:* PII leakage regression detected for app pii-accept-26bd2636 *Details:* At least 3 spans flagged with PII indicators in the last 2m for app=pii-accept-26bd2636. Inspect redacted findings in TraceLens (raw content is never included in alerts). ",
+    "fallback": "[RESOLVED] TraceLensPIIRegressionDetected pii-accept-26bd2636 security critical  | http://340acea12ed5:9093/#/alerts?receiver=slack-local-mock",
+    "callback_id": "",
+    "footer": "",
+    "color": "good",
+    "mrkdwn_in": [
+      "fallback",
+      "pretext",
+      "text"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDEs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime data & local outputs (allowlist sanitized verification summaries & screenshots)
+outputs/*
+!outputs/README.md
+!outputs/*verification*.json
+!outputs/*verification*.txt
+!outputs/phase7_browser_walkthrough.json
+!outputs/phase7_pii_regression.json
+!outputs/phase7_real_embeddings.json
+!outputs/phase7_resource_usage.txt
+!outputs/phase7_screenshots/
+outputs/phase7_screenshots/*
+!outputs/phase7_screenshots/00_invalid_key_error.png
+!outputs/phase7_screenshots/01_overview.png
+!outputs/phase7_screenshots/02a_trace_list.png
+!outputs/phase7_screenshots/02_trace_explorer_waterfall.png
+!outputs/phase7_screenshots/03_cost_analytics.png
+!outputs/phase7_screenshots/04_evaluations.png
+!outputs/phase7_screenshots/05_drift_monitoring.png
+!outputs/phase7_screenshots/06_alert_history.png
+infrastructure/data/
+*.log
+*.sqlite
+*.db
+
+# HuggingFace / sentence-transformers local cache
+.cache/
+hf_cache/
+
+# Real credentials safety net
+*.pem
+*.key
+secrets/

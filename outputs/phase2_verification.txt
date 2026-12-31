@@ -1,0 +1,57 @@
+=== COMPOSE PS ===
+NAME                       IMAGE                                          COMMAND                  SERVICE          CREATED          STATUS                    PORTS
+tracelens-alertmanager     prom/alertmanager:v0.27.0                      "/bin/alertmanager -…"   alertmanager     7 minutes ago    Up 7 minutes (healthy)    127.0.0.1:9093->9093/tcp
+tracelens-api              tracelens-api                                  "uvicorn services.ap…"   api              45 seconds ago   Up 43 seconds (healthy)   127.0.0.1:8000->8000/tcp
+tracelens-clickhouse       clickhouse/clickhouse-server:24.8-alpine       "/entrypoint.sh"         clickhouse       5 minutes ago    Up 5 minutes (healthy)    127.0.0.1:8123->8123/tcp, 127.0.0.1:9000->9000/tcp
+tracelens-mock-slack       tracelens-mock-slack                           "python /app/server.…"   mock-slack       7 minutes ago    Up 7 minutes (healthy)    127.0.0.1:9094->9094/tcp
+tracelens-otel-collector   otel/opentelemetry-collector-contrib:0.114.0   "/otelcol-contrib --…"   otel-collector   7 minutes ago    Up 7 minutes              127.0.0.1:4317-4318->4317-4318/tcp, 127.0.0.1:8888->8888/tcp, 127.0.0.1:13133->13133/tcp
+tracelens-postgres         postgres:16-alpine                             "docker-entrypoint.s…"   postgres         6 minutes ago    Up 6 minutes (healthy)    127.0.0.1:5433->5432/tcp
+tracelens-prometheus       prom/prometheus:v2.55.1                        "/bin/prometheus --c…"   prometheus       7 minutes ago    Up 7 minutes (healthy)    127.0.0.1:9090->9090/tcp
+
+=== TRACELENS PROMETHEUS METRICS ===
+tracelens_spans_received_total{app_id="test-p2-alpha-16707d3b"} 3.0
+tracelens_spans_received_total{app_id="test-p2-beta-16707d3b"} 1.0
+tracelens_spans_received_created{app_id="test-p2-alpha-16707d3b"} 1.7985467579534883e+09
+tracelens_spans_received_created{app_id="test-p2-beta-16707d3b"} 1.7985467579554532e+09
+tracelens_spans_persisted_total{app_id="test-p2-alpha-16707d3b",status_code="ERROR"} 3.0
+tracelens_spans_persisted_total{app_id="test-p2-beta-16707d3b",status_code="ERROR"} 1.0
+tracelens_spans_persisted_created{app_id="test-p2-alpha-16707d3b",status_code="ERROR"} 1.7985467579946513e+09
+tracelens_spans_persisted_created{app_id="test-p2-beta-16707d3b",status_code="ERROR"} 1.798546757994675e+09
+tracelens_ingestion_errors_total{reason="invalid_otlp",stage="decode"} 1.0
+tracelens_ingestion_errors_total{reason="unsupported_media_type",stage="decode"} 1.0
+tracelens_ingestion_errors_total{reason="missing_credentials",stage="auth"} 1.0
+tracelens_ingestion_errors_total{reason="insufficient_scope",stage="auth"} 1.0
+tracelens_ingestion_errors_created{reason="invalid_otlp",stage="decode"} 1.7985467474742174e+09
+tracelens_ingestion_errors_created{reason="unsupported_media_type",stage="decode"} 1.7985467481254044e+09
+tracelens_ingestion_errors_created{reason="missing_credentials",stage="auth"} 1.7985467488185577e+09
+tracelens_ingestion_errors_created{reason="insufficient_scope",stage="auth"} 1.7985467496961353e+09
+tracelens_ingestion_latency_seconds_bucket{le="0.005"} 0.0
+tracelens_ingestion_latency_seconds_bucket{le="0.01"} 0.0
+tracelens_ingestion_latency_seconds_bucket{le="0.025"} 0.0
+tracelens_ingestion_latency_seconds_bucket{le="0.05"} 1.0
+tracelens_ingestion_latency_seconds_bucket{le="0.1"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="0.25"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="0.5"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="1.0"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="2.5"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="5.0"} 2.0
+tracelens_ingestion_latency_seconds_bucket{le="+Inf"} 2.0
+tracelens_ingestion_latency_seconds_count 2.0
+tracelens_ingestion_latency_seconds_sum 0.09713622399999622
+tracelens_ingestion_latency_seconds_created 1.7985467411740363e+09
+tracelens_pii_detected_total{app_id="test-p2-alpha-16707d3b",entity_type="API_KEY"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-16707d3b",entity_type="CREDIT_CARD"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-16707d3b",entity_type="EMAIL"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-alpha-16707d3b",entity_type="SSN"} 2.0
+tracelens_pii_detected_total{app_id="test-p2-beta-16707d3b",entity_type="EMAIL"} 1.0
+tracelens_pii_detected_created{app_id="test-p2-alpha-16707d3b",entity_type="API_KEY"} 1.798546757994696e+09
+tracelens_pii_detected_created{app_id="test-p2-alpha-16707d3b",entity_type="CREDIT_CARD"} 1.7985467579947639e+09
+tracelens_pii_detected_created{app_id="test-p2-alpha-16707d3b",entity_type="EMAIL"} 1.7985467579947898e+09
+tracelens_pii_detected_created{app_id="test-p2-alpha-16707d3b",entity_type="SSN"} 1.7985467579948065e+09
+tracelens_pii_detected_created{app_id="test-p2-beta-16707d3b",entity_type="EMAIL"} 1.7985467579948182e+09
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-alpha-16707d3b",trigger_reason="pii_force"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-beta-16707d3b",trigger_reason="pii_force"} 1.0
+tracelens_eval_jobs_enqueued_total{app_id="test-p2-alpha-16707d3b",trigger_reason="error_force"} 1.0
+tracelens_eval_jobs_enqueued_created{app_id="test-p2-alpha-16707d3b",trigger_reason="pii_force"} 1.7985467580031614e+09
+tracelens_eval_jobs_enqueued_created{app_id="test-p2-beta-16707d3b",trigger_reason="pii_force"} 1.7985467580031857e+09
+tracelens_eval_jobs_enqueued_created{app_id="test-p2-alpha-16707d3b",trigger_reason="error_force"} 1.7985467580031998e+09

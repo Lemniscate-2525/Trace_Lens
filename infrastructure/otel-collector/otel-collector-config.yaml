@@ -1,0 +1,124 @@
+# TraceLens OpenTelemetry Collector Configuration (Phase 1)
+#
+# Identity Propagation (Refinement 1):
+#   - `include_metadata: true` captures incoming `x-api-key` and `x-tracelens-app-id` headers.
+#   - `batch.metadata_keys` keeps batches segregated per incoming metadata key.
+#   - `headers_setter` attaches `X-Collector-Token` (proves Collector trust boundary)
+#     AND forwards incoming `x-api-key` / `x-tracelens-app-id` when present.
+#   - IMPORTANT: Because `tail_sampling` rebatches traces asynchronously, tenant attribution
+#     in FastAPI (Phase 2) MUST validate per-ResourceSpans `tracelens.app_id` rather than
+#     collapsing all batches to a single static Collector API key.
+#
+# Sampling Separation (Refinement 2):
+#   - Collector `tail_sampling` handles OPERATIONAL trace-level sampling ONLY
+#     (errors, slow latency, baseline probabilistic sampling).
+#   - FastAPI (Phase 2) handles PII-AWARE sampling and per-app eval sampling rates.
+#   - Collector does NOT inspect raw prompts for PII.
+#
+# OTLP Compatibility Contract (Refinement 4):
+#   - Exporter sends OTLP/HTTP protobuf (`encoding: proto`, `compression: none`) to
+#     `POST http://api:8000/v1/traces` with `Content-Type: application/x-protobuf`.
+#   - FastAPI responds HTTP 200 with serialized `ExportTraceServiceResponse` protobuf.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+  headers_setter:
+    headers:
+      - action: upsert
+        key: X-Collector-Token
+        value: ${env:TRACELENS_COLLECTOR_TOKEN}
+      - action: upsert
+        key: X-API-Key
+        from_context: x-api-key
+      - action: upsert
+        key: X-TraceLens-App-Id
+        from_context: x-tracelens-app-id
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        include_metadata: true
+        max_request_body_size: 4194304 # 4 MiB limit
+      grpc:
+        endpoint: 0.0.0.0:4317
+        include_metadata: true
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 192
+    spike_limit_mib: 48
+
+  # Canonical GenAI semantic convention normalization:
+  # Copy deprecated `gen_ai.system` -> `gen_ai.provider.name` when the newer key is absent.
+  transform/semconv:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - set(attributes["gen_ai.provider.name"], attributes["gen_ai.system"]) where attributes["gen_ai.provider.name"] == nil and attributes["gen_ai.system"] != nil
+
+  # Operational trace-level tail sampling ONLY (no PII inspection at Collector).
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 5000
+    expected_new_traces_per_sec: 100
+    policies:
+      - name: keep-error-traces
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: keep-slow-traces
+        type: latency
+        latency:
+          threshold_ms: 2000
+      - name: keep-baseline-sample
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 20.0
+
+  batch:
+    send_batch_size: 100
+    send_batch_max_size: 200
+    timeout: 2s
+    metadata_keys:
+      - x-api-key
+      - x-tracelens-app-id
+
+exporters:
+  otlphttp/tracelens:
+    traces_endpoint: http://api:8000/v1/traces
+    encoding: proto
+    compression: none
+    timeout: 5s
+    auth:
+      authenticator: headers_setter
+    retry_on_failure:
+      enabled: true
+      initial_interval: 2s
+      max_interval: 15s
+      max_elapsed_time: 60s
+    sending_queue:
+      enabled: true
+      num_consumers: 2
+      queue_size: 100
+
+  debug:
+    verbosity: basic # Never log full span bodies/prompts
+
+service:
+  extensions: [health_check, headers_setter]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/semconv, tail_sampling, batch]
+      exporters: [otlphttp/tracelens, debug]
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      address: 0.0.0.0:8888

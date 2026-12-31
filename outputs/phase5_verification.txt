@@ -1,0 +1,16 @@
+=== PYTEST EXIT: 0 | RUFF_CHECK: 0 | RUFF_FORMAT: 0 ===
+=== PROM TARGETS ===
+{'alertmanager': 'up', 'mock-slack': 'up', 'otel-collector': 'up', 'prometheus': 'up', 'tracelens-api': 'up', 'tracelens-drift': 'up', 'tracelens-evaluator': 'up'}
+=== PROM RULES ===
+['TraceLensPIIRegressionDetected', 'TraceLensOperationalDriftPSI', 'TraceLensQualityDriftPSI', 'TraceLensSemanticDriftPSI', 'TraceLensHighErrorRate', 'TraceLensEvaluatorQueueBacklog', 'TraceLensCollectorRefusedSpans']
+=== DOCKER STATS ===
+NAME                       MEM USAGE / LIMIT    MEM %
+tracelens-drift            40.64MiB / 896MiB    4.54%
+tracelens-api              55.26MiB / 384MiB    14.39%
+tracelens-evaluator        42.36MiB / 512MiB    8.27%
+tracelens-clickhouse       216.6MiB / 1.25GiB   16.92%
+tracelens-postgres         49.31MiB / 384MiB    12.84%
+tracelens-prometheus       53.82MiB / 320MiB    16.82%
+tracelens-mock-slack       17.95MiB / 128MiB    14.02%
+tracelens-otel-collector   35.73MiB / 256MiB    13.96%
+tracelens-alertmanager     23.28MiB / 128MiB    18.19%

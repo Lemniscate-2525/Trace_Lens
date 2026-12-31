@@ -1,0 +1,81 @@
+groups:
+  - name: tracelens_safety_and_quality
+    interval: 15s
+    rules:
+      # Ultimate acceptance test: synthetic PII regression fires well under 5 minutes.
+      # Annotations intentionally omit raw prompt/completion text.
+      - alert: TraceLensPIIRegressionDetected
+        expr: sum by (app_id) (increase(tracelens_pii_detected_total[2m])) >= 3
+        for: 30s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "PII leakage regression detected for app {{ $labels.app_id }}"
+          description: "At least 3 spans flagged with PII indicators in the last 2m for app={{ $labels.app_id }}. Inspect redacted findings in TraceLens (raw content is never included in alerts)."
+
+      - alert: TraceLensOperationalDriftPSI
+        expr: tracelens_drift_psi{category="operational"} >= 0.25
+        for: 1m
+        labels:
+          severity: warning
+          category: operational
+        annotations:
+          summary: "Operational drift (PSI={{ $value | printf \"%.3f\" }}) on {{ $labels.metric_name }} for {{ $labels.app_id }}"
+          description: "Metric {{ $labels.metric_name }} exceeded critical PSI threshold 0.25 for app={{ $labels.app_id }} relative to the active historical baseline."
+
+      - alert: TraceLensQualityDriftPSI
+        expr: tracelens_drift_psi{category="quality"} >= 0.25
+        for: 1m
+        labels:
+          severity: critical
+          category: quality
+        annotations:
+          summary: "Evaluation quality drift (PSI={{ $value | printf \"%.3f\" }}) on {{ $labels.metric_name }} for {{ $labels.app_id }}"
+          description: "Quality metric {{ $labels.metric_name }} diverged from baseline (PSI >= 0.25) for app={{ $labels.app_id }}."
+
+      - alert: TraceLensSemanticDriftPSI
+        expr: tracelens_drift_psi{category="semantic"} >= 0.25
+        for: 1m
+        labels:
+          severity: warning
+          category: semantic
+        annotations:
+          summary: "Semantic query drift (PSI={{ $value | printf \"%.3f\" }}) for {{ $labels.app_id }}"
+          description: "Semantic query cluster distribution shifted (PSI >= 0.25) for app={{ $labels.app_id }}."
+
+      - alert: TraceLensHighErrorRate
+        expr: |
+          (
+            sum by (app_id) (rate(tracelens_spans_persisted_total{status_code="ERROR"}[5m]))
+            /
+            clamp_min(sum by (app_id) (rate(tracelens_spans_persisted_total[5m])), 0.001)
+          ) > 0.10
+          and sum by (app_id) (rate(tracelens_spans_persisted_total[5m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+          category: reliability
+        annotations:
+          summary: "Persistent high LLM span error rate for app {{ $labels.app_id }}"
+          description: "Error ratio exceeded 10% over 5m for app={{ $labels.app_id }}."
+
+      - alert: TraceLensEvaluatorQueueBacklog
+        expr: tracelens_eval_jobs_queued > 500
+        for: 2m
+        labels:
+          severity: warning
+          category: evaluation
+        annotations:
+          summary: "Evaluation queue backlog exceeded 500 jobs"
+          description: "Queued eval jobs={{ $value }}."
+
+      - alert: TraceLensCollectorRefusedSpans
+        expr: increase(otelcol_receiver_refused_spans[5m]) > 0
+        for: 30s
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "OTel Collector refused incoming spans"
+          description: "Collector refused {{ $value }} spans in the last 5m."

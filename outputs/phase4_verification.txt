@@ -1,0 +1,13 @@
+=== PYTEST EXIT: 0 | RUFF_CHECK: 0 | RUFF_FORMAT: 0 ===
+=== PROM TARGETS ===
+{'alertmanager': 'up', 'mock-slack': 'up', 'otel-collector': 'up', 'prometheus': 'up', 'tracelens-api': 'up', 'tracelens-drift': 'down', 'tracelens-evaluator': 'up'}
+=== DOCKER STATS ===
+NAME                       MEM USAGE / LIMIT    MEM %
+tracelens-evaluator        38.38MiB / 512MiB    7.50%
+tracelens-api              57.52MiB / 384MiB    14.98%
+tracelens-clickhouse       111.7MiB / 1.25GiB   8.73%
+tracelens-postgres         43.04MiB / 384MiB    11.21%
+tracelens-prometheus       43.39MiB / 320MiB    13.56%
+tracelens-mock-slack       49.54MiB / 128MiB    38.71%
+tracelens-otel-collector   34.23MiB / 256MiB    13.37%
+tracelens-alertmanager     23.69MiB / 128MiB    18.51%

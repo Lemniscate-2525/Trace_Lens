@@ -1,0 +1,22 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "inference_mode": "real_cpu_sentence_transformers_in_venv",
+  "embedding_dimension": 384,
+  "model_load_seconds": 21.137,
+  "run1_cold_seconds": 1.257,
+  "run1_encode_calls": {
+    "count": 2,
+    "texts": 60
+  },
+  "run1_status": "critical",
+  "run1_psi": 17.318481,
+  "run2_cached_seconds": 0.444,
+  "run2_encode_calls": {
+    "count": 0,
+    "texts": 0
+  },
+  "run2_status": "critical",
+  "run2_psi": 17.318481,
+  "cached_vectors_in_clickhouse": 60,
+  "note": "Executed real all-MiniLM-L6-v2 CPU inference inside .venv against live ClickHouse/PostgreSQL. Default Docker drift image keeps INSTALL_SENTENCE_TRANSFORMERS=false to stay within laptop RAM budget."
+}
