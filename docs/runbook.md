@@ -23,7 +23,7 @@ docker compose --env-file .env -f infrastructure/docker-compose.yml `
   --profile core --profile eval --profile drift --profile dashboard up -d --build
 ```
 
-*(Note: Fresh empty volumes automatically execute `database/clickhouse/001_init.sql` and `database/postgres/001_init.sql` + `002_seed_reference.sql`, which already reflect all Phase 1–5 migrations.)*
+*(Note: Fresh empty volumes automatically execute `database/clickhouse/001_init.sql` and `database/postgres/001_init.sql` + `002_seed_reference.sql`, which already reflect all Phase 1-5 migrations.)*
 
 ## 3. Existing Volume Migrations
 

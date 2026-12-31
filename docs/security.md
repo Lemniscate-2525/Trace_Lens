@@ -16,7 +16,7 @@
 4. **Pre-Persistence PII Redaction & Safe Alerting:**
    - PII scanning and redaction (`common/pii.py`) execute inside FastAPI **before** any ClickHouse write or `eval_jobs` enqueue. Detects email, phone, synthetic SSN, Luhn-validated credit cards, bearer tokens, and provider-shaped API keys.
    - Structured logs (`common/logging.py`) automatically scrub API keys, bearer tokens, and sensitive fields.
-   - Prometheus alert annotations and Slack messages contain only metric names, counts, `app_id`, and entity categories — never raw prompt/completion content.
+   - Prometheus alert annotations and Slack messages contain only metric names, counts, `app_id`, and entity categories, never raw prompt/completion content.
    - `otel-collector` `debug` exporter uses `verbosity: basic` so span bodies are not dumped to logs.
 
 5. **Payload Limits & Validation:**

@@ -57,11 +57,11 @@ When LangChain or LlamaIndex wraps an underlying provider SDK (e.g., OpenAI):
 ## Streaming & Missing Usage Policy
 
 - `StreamTimer` captures real `gen_ai.response.time_to_first_token_ms` on the first non-empty text delta.
-- Token counts are recorded **only** when the streaming API actually returns usage metadata — never fabricated or estimated.
+- Token counts are recorded **only** when the streaming API actually returns usage metadata; never fabricated or estimated.
 
 ## Security & Content Capture
 
-- `capture_content` defaults to `False` — prompts/completions are never attached to spans unless explicitly opted in.
+- `capture_content` defaults to `False`; prompts/completions are never attached to spans unless explicitly opted in.
 - API keys/Authorization headers are never attached to span attributes or logs.
 - Exception messages recorded on spans are passed through `common.logging.scrub_log_text` before storage.
 

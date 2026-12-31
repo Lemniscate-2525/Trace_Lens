@@ -1,4 +1,4 @@
-# TraceLens — Self-Hosted LLM Observability & Evaluation Platform (`v1.0`)
+# TraceLens: Self-Hosted LLM Observability & Evaluation Platform (`v1.0`)
 
 A **Python-first**, privacy-by-default, self-hosted observability and evaluation platform for LLM applications, instrumented via OpenTelemetry GenAI semantic conventions and orchestrated with Docker Compose.
 

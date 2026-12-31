@@ -24,7 +24,7 @@ A shared static Collector API key MUST NOT collapse all applications into a sing
 
 1. **Collector → FastAPI trust boundary (`X-Collector-Token`):**
    - Set by Collector's `headers_setter` extension from `TRACELENS_COLLECTOR_TOKEN`.
-   - Proves the HTTP request originated from the trusted internal Collector — **never** used to choose `app_id`.
+   - Proves the HTTP request originated from the trusted internal Collector; **never** used to choose `app_id`.
 2. **Per-Application Identity:**
    - Every instrumented SDK sets:
      - `resource.attributes["tracelens.app_id"]` (canonical app slug matching `applications.app_key`)

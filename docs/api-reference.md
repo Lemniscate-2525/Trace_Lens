@@ -4,9 +4,9 @@ Base URL (local Docker): `http://127.0.0.1:8000`
 
 ## Health & Metrics
 
-- **`GET /health/live`** — Public liveness probe → `200 {"status": "alive"}`
-- **`GET /health/ready`** — Checks live PostgreSQL & ClickHouse connectivity → `200` or `503`
-- **`GET /metrics`** — Prometheus exposition format (`tracelens_spans_received_total`, `tracelens_spans_persisted_total`, `tracelens_spans_dropped_total`, `tracelens_ingestion_errors_total`, `tracelens_ingestion_latency_seconds`, `tracelens_pii_detected_total`, `tracelens_eval_jobs_enqueued_total`).
+- **`GET /health/live`**: Public liveness probe → `200 {"status": "alive"}`
+- **`GET /health/ready`**: Checks live PostgreSQL & ClickHouse connectivity → `200` or `503`
+- **`GET /metrics`**: Prometheus exposition format (`tracelens_spans_received_total`, `tracelens_spans_persisted_total`, `tracelens_spans_dropped_total`, `tracelens_ingestion_errors_total`, `tracelens_ingestion_latency_seconds`, `tracelens_pii_detected_total`, `tracelens_eval_jobs_enqueued_total`).
 
 ## Telemetry Ingestion
 
@@ -45,7 +45,7 @@ All require `X-API-Key` with `read` (or `admin`) scope. Results are strictly iso
 
 All require `X-API-Key` with `read` (or `admin`) scope and enforce strict `app_id` isolation. Never expose raw prompt text or embedding vectors.
 
-- **`GET /v1/drift`** — Latest drift status per metric (`latency_ms`, `input_tokens`, `output_tokens`, `cost_per_request`, `error_rate`, `eval_faithfulness`, `eval_answer_relevancy`, `toxicity_rate`, `pii_leakage_rate`, `semantic_query_clusters`).
-- **`GET /v1/drift/history`** — Paginated drift snapshots filtered by `category`, `metric_name`, `status`, `start_time`, `end_time`, `limit`, `offset`.
-- **`GET /v1/drift/baselines`** — Active versioned baseline metadata (`params`, `window_start`, `window_end`, `sample_count`, `embedding_model`).
-- **`GET /v1/alerts`** — Paginated redacted alert event history filtered by `severity`.
+- **`GET /v1/drift`**: Latest drift status per metric (`latency_ms`, `input_tokens`, `output_tokens`, `cost_per_request`, `error_rate`, `eval_faithfulness`, `eval_answer_relevancy`, `toxicity_rate`, `pii_leakage_rate`, `semantic_query_clusters`).
+- **`GET /v1/drift/history`**: Paginated drift snapshots filtered by `category`, `metric_name`, `status`, `start_time`, `end_time`, `limit`, `offset`.
+- **`GET /v1/drift/baselines`**: Active versioned baseline metadata (`params`, `window_start`, `window_end`, `sample_count`, `embedding_model`).
+- **`GET /v1/alerts`**: Paginated redacted alert event history filtered by `severity`.

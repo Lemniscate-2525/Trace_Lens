@@ -7,19 +7,19 @@ Pure-Python dark-themed multipage observability UI built with **Streamlit + Plot
 
 ## Pages
 
-1. **Overview** — Total spans/traces, known cost, avg/P95 latency, error rate, token totals, evaluation status counts, drift badge, firing alert count, latency histogram, and recent alerts.
-2. **Trace Explorer** — Trace ID search/selector, hierarchy-preserving nested span **waterfall** chart, span metadata table, and linked evaluation spans.
-3. **Cost Analytics** — Known cost vs unpriced (`unknown`) spans, cost by model, input vs output tokens by user, hourly known cost trend, and attribution breakdown table.
-4. **Evaluation Dashboard** — Faithfulness, answer relevance, toxicity, and PII findings, skipped/failed counts, score distributions, and clear labeling distinguishing deterministic heuristic baselines from optional DeepEval/RAGAS judges.
-5. **Drift Monitoring** — Operational, quality, and semantic PSI cards, baseline vs current distribution bars, drift history trend, versioned baselines table, and model/config change indicators.
-6. **Alert History** — Firing/resolved counts, severity & status filters, and redacted alert event table.
+1. **Overview**: Total spans/traces, known cost, avg/P95 latency, error rate, token totals, evaluation status counts, drift badge, firing alert count, latency histogram, and recent alerts.
+2. **Trace Explorer**: Trace ID search/selector, hierarchy-preserving nested span **waterfall** chart, span metadata table, and linked evaluation spans.
+3. **Cost Analytics**: Known cost vs unpriced (`unknown`) spans, cost by model, input vs output tokens by user, hourly known cost trend, and attribution breakdown table.
+4. **Evaluation Dashboard**: Faithfulness, answer relevance, toxicity, and PII findings, skipped/failed counts, score distributions, and clear labeling distinguishing deterministic heuristic baselines from optional DeepEval/RAGAS judges.
+5. **Drift Monitoring**: Operational, quality, and semantic PSI cards, baseline vs current distribution bars, drift history trend, versioned baselines table, and model/config change indicators.
+6. **Alert History**: Firing/resolved counts, severity & status filters, and redacted alert event table.
 
 ## Configuration
 
 | Variable | Default | Description |
 |---|---|---|
 | `TRACELENS_API_URL` | `http://127.0.0.1:8000` (`http://api:8000` in Compose) | FastAPI base URL |
-| `TRACELENS_DASHBOARD_API_KEY` | *(empty — entered via sidebar)* | Optional scoped `read`/`admin` key |
+| `TRACELENS_DASHBOARD_API_KEY` | *(empty, entered via sidebar)* | Optional scoped `read`/`admin` key |
 | `TRACELENS_DASHBOARD_TIMEOUT_SECONDS` | `10` | Per-request timeout |
 | `TRACELENS_DASHBOARD_CACHE_TTL_SECONDS` | `30` | Read-only cache TTL |
 | `DASHBOARD_PORT` | `8501` | Host port bound to `127.0.0.1` |

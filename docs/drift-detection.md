@@ -20,12 +20,12 @@ ClickHouse (spans FINAL, eval_spans FINAL, prompt_embeddings FINAL)
 
 - **PSI Formula:** `sum((P_curr - P_base) * ln(P_curr / P_base))`
   - `< 0.10`: `ok`
-  - `0.10 – 0.25`: `warning`
+  - `0.10 - 0.25`: `warning`
   - `>= 0.25`: `critical`
 - **Stable baseline bins:** Quantile edges computed from baseline values and stored in `drift_baselines.params_json`.
 - **Zero-frequency & unseen bins:** Epsilon smoothing (`eps=1e-4`) followed by renormalization keeps log ratios finite; unseen current categories bucket into `__unseen__`.
 - **Minimum sample size:** Default `min_samples=30` per window. Smaller windows return `status="insufficient_data"` with `psi_value=NULL` and never trigger alerts.
-- **Limitations:** PSI quantifies distributional divergence — it does **not** prove causation or model degradation by itself. Always inspect quality drift alongside configuration changes.
+- **Limitations:** PSI quantifies distributional divergence; it does **not** prove causation or model degradation by itself. Always inspect quality drift alongside configuration changes.
 
 ## Privacy Policy
 
@@ -37,7 +37,7 @@ ClickHouse (spans FINAL, eval_spans FINAL, prompt_embeddings FINAL)
 - `alertmanager.yml` groups by `["alertname", "app_id", "category", "severity"]` for app-level isolation and deduplication.
 - `repeat_interval: 15m` enforces cooldown; `send_resolved: true` delivers recovery notifications.
 - Warning alerts are inhibited when a critical alert fires for the same `(app_id, category)`.
-- Alert annotations include metric name, PSI value, sample counts, and window — never raw prompts or PII.
+- Alert annotations include metric name, PSI value, sample counts, and window, never raw prompts or PII.
 
 ## Reproduction
 

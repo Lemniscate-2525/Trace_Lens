@@ -11,13 +11,13 @@ Services are grouped into Compose profiles so you can boot only what you need wi
 | `observability` | `prometheus`, `alertmanager` | `320m` + `128m` = `448 MB` | `9090`, `9093` |
 | `mock-slack` | `mock-slack` | `128m` | `9094` |
 
-**Total Phase 1 cap:** `~2.44 GB`, leaving ~5 GB headroom for upcoming Phases 2–6 (`api`, `evaluator`, `drift`, `dashboard`).
+**Total Phase 1 cap:** `~2.44 GB`, leaving ~5 GB headroom for upcoming Phases 2-6 (`api`, `evaluator`, `drift`, `dashboard`).
 
 Planned future profiles (not yet added until implemented):
-- `core` — `api` (`384m`)
-- `eval` — `evaluator` (`512m`)
-- `drift` — `drift` (`896m`, `sentence-transformers` CPU model)
-- `dashboard` — `dashboard` (`384m`, Streamlit)
+- `core`: `api` (`384m`)
+- `eval`: `evaluator` (`512m`)
+- `drift`: `drift` (`896m`, `sentence-transformers` CPU model)
+- `dashboard`: `dashboard` (`384m`, Streamlit)
 
 ## Health Checks & Endpoints
 

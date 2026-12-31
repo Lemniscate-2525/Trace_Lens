@@ -27,7 +27,7 @@ Instrumented App
 
 ## Handling Partial Failures, Retries & Idempotency
 
-- **ClickHouse idempotency (`ReplacingMergeTree`):** `tracelens.spans` uses `ReplacingMergeTree(ingested_at)` (`DateTime64(9, 'UTC')`) ordered by `(app_id, trace_id, span_id)` and partitioned by `toYYYYMM(start_time)`. All API read and aggregation queries (`/v1/traces`, `/v1/traces/{trace_id}`, `/v1/costs`) query `tracelens.spans FINAL`, guaranteeing deterministic deduplication immediately on read — even before ClickHouse background merges run.
+- **ClickHouse idempotency (`ReplacingMergeTree`):** `tracelens.spans` uses `ReplacingMergeTree(ingested_at)` (`DateTime64(9, 'UTC')`) ordered by `(app_id, trace_id, span_id)` and partitioned by `toYYYYMM(start_time)`. All API read and aggregation queries (`/v1/traces`, `/v1/traces/{trace_id}`, `/v1/costs`) query `tracelens.spans FINAL`, guaranteeing deterministic deduplication immediately on read, even before ClickHouse background merges run.
   - Re-ingesting the same `(app_id, trace_id, span_id)` never inflates trace counts, token totals, or cost aggregates.
   - Re-ingesting the same key with updated attributes/status retains the latest `ingested_at` version while leaving all distinct sibling spans untouched.
   - The earlier raw insert-triggered materialized view `cost_hourly_mv` was removed in Migration 003 because insert-time `SummingMergeTree` views double-count retries. Future rollups should use scheduled/refreshable materialized views reading `spans FINAL`.
